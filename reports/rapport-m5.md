@@ -14,9 +14,9 @@ Coller la sortie de `uv run python serving/locust_report.py` (requêtes `/predic
 
 | Run | Requêtes | RPS | P50 (ms) | P95 (ms) | P99 (ms) | Erreurs (%) |
 |---|---|---|---|---|---|---|
-| run_100 | TODO | TODO | TODO | TODO | TODO | TODO |
-| run_500 | TODO | TODO | TODO | TODO | TODO | TODO |
-| run_1000 | TODO | TODO | TODO | TODO | TODO | TODO |
+| run_100 | 49056 | 453.4 | 5 | 8 | 28 | 0.00 |
+| run_500 | 208443 | 1181.8 | 140 | 240 | 560 | 0.00 |
+| run_1000 | 228434 | 1278.5 | 420 | 590 | 890 | 0.00 |
 
 Point de saturation : TODO (à partir de quelle charge le P99 décroche-t-il ? RPS max ?)
 
