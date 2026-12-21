@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]  # racine du repo (/app dans l'image)
 sys.path.append(str(ROOT))  # rend « src » importable quel que soit le lanceur
 from src.dataset_config import load_config  # noqa: E402
 
-API_VERSION = "1.0.0"
+API_VERSION = os.getenv("APP_VERSION", "1.0.0")
 MAX_BATCH = int(os.getenv("MAX_BATCH", "1000"))
 MODEL_PATH = Path(os.getenv("MODEL_PATH", ROOT / "packaging" / "model" / "model.onnx"))
 
@@ -34,8 +34,14 @@ metadata: dict[str, Any] = json.loads(meta_path.read_text()) if meta_path.exists
 # Seuil : variable d'environnement > metadata.json (seuil du run d'entraînement) > coût métier
 THRESHOLD = float(os.getenv("DECISION_THRESHOLD", metadata.get("threshold", cfg.cost_threshold())))
 MODEL_VERSION = str(metadata.get("model_version", "unknown"))
-MODEL_KEYS = ("model_name", "model_alias", "model_version", "run_id", "onnx_sha256", "exported_at")
-
+MODEL_KEYS = (
+    "model_name",
+    "model_alias",
+    "model_version",
+    "run_id",
+    "onnx_sha256",
+    "exported_at",
+)
 # --- Schéma d'entrée généré depuis dataset.yaml ---------------------------------------
 # strict : "12" (chaîne) est refusé pour une colonne numérique, 3 pour une catégorielle.
 # null est accepté : valeur manquante, imputée par le pipeline (médiane / mode).
@@ -83,6 +89,14 @@ def score(rows: list[dict[str, Any]]) -> np.ndarray:
 @app.get("/health")
 def health():
     return {"status": "ok", "model_loaded": True}
+
+
+@app.get("/version")
+def get_version():
+    return {
+        "version": API_VERSION,
+        "model_version": metadata.get("model_version", "unknown"),
+    }
 
 
 @app.get("/metadata")

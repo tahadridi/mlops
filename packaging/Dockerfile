@@ -40,6 +40,7 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --start-interval=2s \
 # Métadonnées (docker inspect) : passées au build, voir l'étape 4.2.
 ARG VERSION=1.0.0
 ARG MODEL_VERSION=unknown
+ENV APP_VERSION=${VERSION}
 LABEL org.opencontainers.image.title="scoring-api" \
       org.opencontainers.image.version="${VERSION}" \
       mlflow.model_name="scoring-model" \
