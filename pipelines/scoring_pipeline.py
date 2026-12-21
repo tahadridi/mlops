@@ -117,6 +117,5 @@ def scoring_pipeline(
     register_task.set_memory_limit("1Gi")
 
 
-
 if __name__ == "__main__":
     compiler.Compiler().compile(scoring_pipeline, package_path="scoring_pipeline.yaml")
