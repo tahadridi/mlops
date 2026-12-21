@@ -14,8 +14,6 @@ paramètre ne doit dépendre d'une constante de ce module.
 import os
 
 from kfp import dsl
-from kfp.dsl import Artifact, ClassificationMetrics, Dataset, Input, Metrics, Model, Output
-
 from kfp.dsl import (
     HTML,
     Artifact,
@@ -27,6 +25,7 @@ from kfp.dsl import (
     Model,
     Output,
 )
+
 # Image construite et poussée à l'étape 2.4. Nouveau code dans l'image = nouveau tag.
 # Surcharge possible à la compilation : PIPELINE_IMAGE=… python -m pipelines.scoring_pipeline
 PIPELINE_IMAGE = os.getenv("PIPELINE_IMAGE", "localhost:5001/scoring-pipeline:1.1.0")
@@ -48,6 +47,7 @@ def ingest_data(raw_data: Output[Dataset]) -> None:
     raw_data.metadata["dataset"] = cfg.name
     raw_data.metadata["rows"] = len(pd.read_csv(raw_data.path))
     raw_data.metadata["md5"] = file_md5(raw_data.path)  # le même hash que dans dvc.lock
+
 
 # pipelines/components.py — fonction validate_data (Lab 3)
 @dsl.component(base_image=PIPELINE_IMAGE, install_kfp_package=False)
@@ -99,6 +99,8 @@ def prepare_features(
         y = cfg.encode_target(pd.read_csv(split.path)[cfg.target])
         split.metadata["rows"] = len(y)
         split.metadata["positive_rate"] = round(float(y.mean()), 4)
+
+
 @dsl.component(base_image=PIPELINE_IMAGE, install_kfp_package=False)
 def detect_drift(
     reference_data: Input[Dataset],
@@ -133,6 +135,7 @@ def detect_drift(
         drift.log_metric(name, summary[name])
     drift.log_metric("evidently_drifted_columns", summary["evidently"]["drifted_columns"])
     return bool(summary["drift_detected"])
+
 
 @dsl.component(base_image=PIPELINE_IMAGE, install_kfp_package=False)
 def train_model(
@@ -222,6 +225,8 @@ def evaluate_model(
     # Le même rapport que reports/metrics.json de DVC, rangé avec le run MLflow
     MlflowClient(mlflow_uri).log_dict(run_id, results, str(METRICS_JSON))
     return float(results[cfg.primary_metric])
+
+
 @dsl.component(base_image=PIPELINE_IMAGE, install_kfp_package=False)
 def validate_model(
     model: Input[Model],
@@ -252,6 +257,7 @@ def validate_model(
     summary = json.loads(Path(report.path).read_text())
     for name in ("n_checks", "n_failed", cfg.primary_metric):
         checks.log_metric(name, summary[name])
+
 
 @dsl.component(base_image=PIPELINE_IMAGE, install_kfp_package=False)
 def register_model(run_id: str, mlflow_uri: str) -> str:
