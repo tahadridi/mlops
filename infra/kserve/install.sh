@@ -101,7 +101,10 @@ log "Runtimes de modèles (ClusterServingRuntime uniquement)"
 RAW="$(mktemp)"
 FILTERED="$(mktemp)"
 
-curl -fsSL "${KSERVE_URL}/kserve-cluster-resources.yaml" -o "$RAW"
+curl --fail --silent --show-error --location \
+     --proto '=https' --proto-redir '=https' \
+     "${KSERVE_URL}/kserve-cluster-resources.yaml" \
+     -o "$RAW"
 
 awk 'BEGIN { RS="---"; ORS="---\n" }
      /(^|\n)kind: ClusterServingRuntime(\n|$)/ { print }' \
