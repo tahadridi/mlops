@@ -10,7 +10,7 @@ resources:
 images:
   - name: scoring-api
     newName: ghcr.io/tahadridi/mlops/scoring-api
-    newTag: "2.1.5"
+    newTag: "2.1.8"
 patches:
   # Économie de RAM : zéro pod quand personne n'appelle (scale-to-zero), un seul au plus
   - target:
