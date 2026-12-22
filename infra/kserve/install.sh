@@ -97,16 +97,26 @@ k -n kserve patch configmap/inferenceservice-config --type merge \
 k -n kserve rollout restart deploy/kserve-controller-manager
 k -n kserve rollout status deploy/kserve-controller-manager --timeout=300s
 
-log "Runtimes de modèles (ClusterServingRuntimes : sklearn, triton, ...)"
-# Le fichier contient aussi des LLMInferenceServiceConfig, validés par le webhook du
-# contrôleur llmisvc : il doit tourner pendant l'apply (relance après KSERVE_LIGHT=1).
-k -n kserve scale deploy/llmisvc-controller-manager --replicas=1
-k -n kserve rollout status deploy/llmisvc-controller-manager --timeout=300s
-retry 6 k apply --server-side --force-conflicts -f "${KSERVE_URL}/kserve-cluster-resources.yaml"
+log "Runtimes de modèles (ClusterServingRuntime uniquement)"
+RAW="$(mktemp)"
+FILTERED="$(mktemp)"
+
+curl -fsSL "${KSERVE_URL}/kserve-cluster-resources.yaml" -o "$RAW"
+
+awk 'BEGIN { RS="---"; ORS="---\n" }
+     /(^|\n)kind: ClusterServingRuntime(\n|$)/ { print }' \
+  "$RAW" > "$FILTERED"
+
+if ! grep -q '^kind: ClusterServingRuntime' "$FILTERED"; then
+  echo "ERREUR : aucun ClusterServingRuntime trouvé." >&2
+  rm -f "$RAW" "$FILTERED"
+  exit 1
+fi
+
+retry 6 k apply --server-side --force-conflicts -f "$FILTERED"
+rm -f "$RAW" "$FILTERED"
 
 if [ "${KSERVE_LIGHT:-1}" = "1" ]; then
-  # Contrôleurs des LLMInferenceService et du cache LocalModel : non utilisés dans
-  # le cours, on rend leur mémoire au poste (KSERVE_LIGHT=0 pour les garder).
   k -n kserve scale deploy/llmisvc-controller-manager \
     deploy/kserve-localmodel-controller-manager --replicas=0
 fi
