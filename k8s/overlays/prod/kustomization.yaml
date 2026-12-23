@@ -9,7 +9,7 @@ resources:
   - ../../base
 images:
   - name: scoring-api
-    newName: localhost:5001/scoring-api
-    newTag: "2.0.0"
+    newName: ghcr.io/tahadridi/mlops/scoring-api
+    newTag: "2.1.8"
 patches:
   - path: canary.yaml
