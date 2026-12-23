@@ -26,6 +26,7 @@ from pipelines.components import (
     validate_data,
 )
 
+DEFAULT_DATA_SOURCE = "src.download"
 TRAIN = yaml.safe_load(Path("params.yaml").read_text(encoding="utf-8"))["train"]
 
 
@@ -48,9 +49,9 @@ def ingest_ct_data(data_uri: str, mlflow_uri: str, raw_data: Output[Dataset]) ->
         local = mlflow.artifacts.download_artifacts(artifact_uri=data_uri, tracking_uri=mlflow_uri)
         shutil.copyfile(local, raw_data.path)
     else:
-        run_stage("src.download", outputs={cfg.raw_path: raw_data.path})
+        run_stage(DEFAULT_DATA_SOURCE, outputs={cfg.raw_path: raw_data.path})
     raw_data.metadata["dataset"] = cfg.name
-    raw_data.metadata["source"] = data_uri or "src.download"
+    raw_data.metadata["source"] = data_uri or DEFAULT_DATA_SOURCE
     raw_data.metadata["rows"] = len(pd.read_csv(raw_data.path))
     raw_data.metadata["md5"] = file_md5(raw_data.path)
 
@@ -77,7 +78,7 @@ def register_challenger(
     client = MlflowClient()
     # Pourquoi ce run existe : traçabilité du ré-entraînement (lu par make check-m6)
     context = {"ct_trigger": trigger_source, "ct_drift_share": f"{drift_share:.4f}",
-               "ct_data_uri": data_uri or "src.download"}  # fmt: skip
+               "ct_data_uri": data_uri or DEFAULT_DATA_SOURCE}  # fmt: skip
     for key, value in context.items():
         client.set_tag(run_id, key, value)
 
