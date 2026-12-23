@@ -211,7 +211,7 @@ def follow(run_id: str, event: DriftEvent) -> None:
             note = f"(run KFP {run_id[:8]}, drift_share={event.drift_share})"
             gitops.release(LOCAL_CI, AUTO_PROMOTE, percent=10, timeout=1800, note=note)
             entry["released"] = True
-    except BaseException as exc:  # SystemExit des attentes de gitops compris
+    except Exception as exc:  # SystemExit des attentes de gitops compris
         entry["error"] = repr(exc)
         print(f"Run {run_id} : échec du suivi ou de la mise en prod : {exc!r}", flush=True)
     finally:
