@@ -107,7 +107,7 @@ dashboards_ok() {
   local cm
   cm=$(k get configmap -n "$MON_NS" -l grafana_dashboard=1 -o name | grep scoring) || return 1
   [ -n "$cm" ] &&
-    k exec -n "$MON_NS" deploy/kube-prom-stack-grafana -c grafana -- \
+    k exec -n "$MON_NS" deploy/kube-prom-stack-grafana -c grafana-sc-dashboard -- \
       test -f /tmp/dashboards/scoring-overview.json
 }
 rules_ok() {
